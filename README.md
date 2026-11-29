@@ -30,3 +30,29 @@ npm run dev
 
 ## Estado
 Projeto inicializado. Integrações persistentes, autenticação de produção e testes de ponta a ponta ainda precisam ser concluídos antes de uso operacional.
+
+
+## API (base inicial)
+A API fica em `backend/` e oferece:
+- `GET /health`: verificação pública de disponibilidade.
+- `GET /api/requests`: consulta de solicitações (autenticada).
+- `POST /api/requests`: cadastro de solicitação (autenticado).
+- `PATCH /api/requests/{id}`: atualização de status com justificativa opcional (autenticada).
+- `GET /api/audit`: consulta do histórico de auditoria (autenticada).
+
+### Executar localmente
+Requer Python 3.12+.
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+# Defina SKY_HUB_OWNER_API_KEY com uma chave longa e aleatória
+uvicorn app.main:app --reload
+```
+
+A API recusa operações protegidas enquanto `SKY_HUB_OWNER_API_KEY` não estiver configurada. Para produção, configure PostgreSQL em `DATABASE_URL`, uma chave secreta forte, CORS com o domínio real e HTTPS. O arquivo `.env.example` documenta as variáveis; não publique segredos no GitHub.
+
+**Limite atual:** esta API ainda não está hospedada nem conectada ao painel web. A autenticação por chave é uma proteção inicial de serviço, não substitui o futuro login individual do proprietário, gestão de sessões e recuperação de acesso.
