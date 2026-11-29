@@ -37,7 +37,7 @@ class AuditRead(BaseModel):
 
 from typing import Literal
 
-CatalogKind = Literal["department", "supplier", "resource", "activity", "responsible"]
+CatalogKind = Literal["department", "supplier", "resource", "activity", "responsible", "site"]
 
 class CatalogCreate(BaseModel):
     kind: CatalogKind
