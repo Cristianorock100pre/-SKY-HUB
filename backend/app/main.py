@@ -6,10 +6,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from .config import settings
 from .database import Base, engine, get_db
-from .models import AuditEvent, OperationalRequest
+from .models import AuditEvent, OperationalRequest, CatalogEntry
 from .agents import list_agents
 from .services.request_workflow import change_request_status
-from .schemas import AuditRead, RequestCreate, RequestRead, RequestUpdate, STATUSES
+from .schemas import AuditRead, RequestCreate, RequestRead, RequestUpdate, STATUSES, CatalogCreate, CatalogRead
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title=settings.app_name, version="0.1.0")
@@ -62,3 +62,56 @@ def update_request(request_id: int, payload: RequestUpdate, db: Session = Depend
 @app.get("/api/audit", response_model=list[AuditRead], dependencies=[Depends(require_owner)])
 def list_audit(db: Session = Depends(get_db), limit: int = Query(default=100, ge=1, le=500)):
     return list(db.scalars(select(AuditEvent).order_by(AuditEvent.created_at.desc()).limit(limit)))
+
+
+@app.get("/api/catalog", response_model=list[CatalogRead], dependencies=[Depends(require_owner)])
+def list_catalog(
+    kind: str | None = Query(default=None),
+    include_inactive: bool = Query(default=False),
+    db: Session = Depends(get_db),
+):
+    statement = select(CatalogEntry).order_by(CatalogEntry.kind, CatalogEntry.name)
+    if kind:
+        allowed = {"department", "supplier", "resource", "activity", "responsible"}
+        if kind not in allowed:
+            raise HTTPException(status_code=422, detail="Tipo de cadastro inválido.")
+        statement = statement.where(CatalogEntry.kind == kind)
+    if not include_inactive:
+        statement = statement.where(CatalogEntry.active.is_(True))
+    return list(db.scalars(statement))
+
+
+@app.post("/api/catalog", response_model=CatalogRead, status_code=201, dependencies=[Depends(require_owner)])
+def create_catalog_entry(payload: CatalogCreate, db: Session = Depends(get_db)):
+    item = CatalogEntry(**payload.model_dump())
+    db.add(item)
+    db.flush()
+    db.add(AuditEvent(
+        entity_type="catalog",
+        entity_id=str(item.id),
+        action="created",
+        actor="owner",
+        details=json.dumps(payload.model_dump(), ensure_ascii=False),
+    ))
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+@app.patch("/api/catalog/{entry_id}/active", response_model=CatalogRead, dependencies=[Depends(require_owner)])
+def set_catalog_entry_active(entry_id: int, active: bool, db: Session = Depends(get_db)):
+    item = db.get(CatalogEntry, entry_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Cadastro não encontrado.")
+    previous = item.active
+    item.active = active
+    db.add(AuditEvent(
+        entity_type="catalog",
+        entity_id=str(item.id),
+        action="active_changed",
+        actor="owner",
+        details=json.dumps({"from": previous, "to": active}, ensure_ascii=False),
+    ))
+    db.commit()
+    db.refresh(item)
+    return item
