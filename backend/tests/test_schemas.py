@@ -1,8 +1,8 @@
-from backend.app.schemas import RequestCreate, RequestUpdate, STATUSES
+from app.schemas import RequestCreate, RequestUpdate, STATUSES
 
 def test_request_create_validation():
     item = RequestCreate(resource="Gerador", site="VGR01", supplier="Tecnogera")
-    assert item.status if hasattr(item, "status") else item.resource == "Gerador"
+    assert item.resource == "Gerador"
 
 def test_request_status_vocabulary_contains_terminal_states():
     assert {"Concluída", "Cancelada", "Recusada"}.issubset(STATUSES)
