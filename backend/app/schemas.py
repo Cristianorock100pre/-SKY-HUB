@@ -33,3 +33,24 @@ class AuditRead(BaseModel):
     actor: str
     details: str
     created_at: datetime
+
+
+from typing import Literal
+
+CatalogKind = Literal["department", "supplier", "resource", "activity", "responsible"]
+
+class CatalogCreate(BaseModel):
+    kind: CatalogKind
+    name: str = Field(min_length=2, max_length=160)
+    department: str = Field(default="", max_length=160)
+    notes: str = Field(default="", max_length=2000)
+
+class CatalogRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    kind: str
+    name: str
+    department: str
+    notes: str
+    active: bool
+    created_at: datetime
