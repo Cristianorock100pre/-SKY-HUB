@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Bot, Building2, Coffee, Crown, Users, Workflow, Pause, Play, Monitor, DoorOpen, Armchair, BriefcaseBusiness } from 'lucide-react';
 
-const floors = [
+const floors: Array<{n:string;name:string;lead:string;agents:Array<{name:string;role:string;state:string;kind?:string}>;tone:string}> = [
  {n:'10º',name:'Diretoria',lead:'Alfred · Diretor-geral',agents:[{name:'Alfred',role:'Diretor-geral',state:'Coordenando setores',kind:'chief'}],tone:'gold'},
  {n:'9º',name:'Planejamento',lead:'Solicitações, agenda e cobranças',agents:[{name:'Agente de Planejamento',role:'Planejamento',state:'Analisando solicitações'},{name:'Agente de Controle',role:'Controle',state:'Acompanhando pendências'}],tone:'blue'},
  {n:'8º',name:'Geradores e luminárias',lead:'Tecnogera',agents:[{name:'Agente de Energia',role:'Energia',state:'No departamento'}],tone:'green'},
