@@ -72,7 +72,7 @@ def list_catalog(
 ):
     statement = select(CatalogEntry).order_by(CatalogEntry.kind, CatalogEntry.name)
     if kind:
-        allowed = {"department", "supplier", "resource", "activity", "responsible"}
+        allowed = {"department", "supplier", "resource", "activity", "responsible", "site"}
         if kind not in allowed:
             raise HTTPException(status_code=422, detail="Tipo de cadastro inválido.")
         statement = statement.where(CatalogEntry.kind == kind)
