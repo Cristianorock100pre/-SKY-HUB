@@ -14,7 +14,7 @@ def test_request_update_accepts_reason():
 
 def test_catalog_accepts_supported_kinds():
     from app.schemas import CatalogCreate
-    for kind in ("department", "supplier", "resource", "activity", "responsible"):
+    for kind in ("department", "supplier", "resource", "activity", "responsible", "site"):
         item = CatalogCreate(kind=kind, name="Cadastro de teste")
         assert item.kind == kind
 
