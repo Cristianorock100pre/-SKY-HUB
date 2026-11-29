@@ -9,7 +9,7 @@ const initial:Request[]=[
 {id:2405,resource:'Caminhão munck',site:'Mina do Pico · Britagem',supplier:'Real Guindaste',status:'Solicitação recusada',date:'27/11/2026',owner:'Planejamento'}
 ];
 const departments=[['Diretoria','Alfred · Direção-geral','10º andar','AL'],['Planejamento','Solicitações e pendências','9º andar','PL'],['Geradores e luminárias','Tecnogera','8º andar','GL'],['Containers','Canadá','7º andar','CT'],['Tendas','Tópicos','6º andar','TD'],['Andaimes','Top Andaimes','5º andar','AN'],['Banheiros','Liderban','4º andar','BH'],['Munck e guindastes','Real Guindaste','3º andar','MG']];
-const nav=[['Visão geral',LayoutDashboard],['Solicitações',ClipboardList],['Departamentos',Building2],['Agentes',Users],['Agenda',CalendarDays],['Histórico',FileText]];
+const nav=[['Visão geral',LayoutDashboard],['Solicitações',ClipboardList],['Departamentos',Building2],['Agentes',Users],['Agenda',CalendarDays],['Histórico',FileText]] as const;
 function App(){const[tab,setTab]=useState('Visão geral');const[requests,setRequests]=useState(initial);const[search,setSearch]=useState('');const[showNew,setShowNew]=useState(false);const[resource,setResource]=useState('Banheiro químico');const[site,setSite]=useState('');const[supplier,setSupplier]=useState('Liderban');const[notice,setNotice]=useState('');const[mobile,setMobile]=useState(false);
 const filtered=useMemo(()=>requests.filter(r=>(r.resource+' '+r.site+' '+r.supplier+' '+r.status).toLowerCase().includes(search.toLowerCase())),[requests,search]);
 const count=(s:string)=>requests.filter(r=>r.status===s).length;
