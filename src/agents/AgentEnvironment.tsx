@@ -1,31 +1,31 @@
-import { useState } from 'react';
-import { Bot, Building2, Coffee, Crown, Users, Workflow } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Bot, Building2, Coffee, Crown, Users, Workflow, Pause, Play, Monitor, DoorOpen, Armchair, BriefcaseBusiness } from 'lucide-react';
 
 const floors = [
-  {n:'10º',name:'Diretoria',lead:'Alfred · Diretor-geral',agents:['Alfred'],color:'gold'},
-  {n:'9º',name:'Planejamento',lead:'Solicitações e pendências',agents:['Agente de Planejamento','Agente de Controle'],color:'blue'},
-  {n:'8º',name:'Geradores e luminárias',lead:'Tecnogera',agents:['Agente de Energia'],color:'green'},
-  {n:'7º',name:'Containers',lead:'Canadá',agents:['Agente de Containers'],color:'blue'},
-  {n:'6º',name:'Tendas',lead:'Tópicos',agents:['Agente de Tendas'],color:'green'},
-  {n:'5º',name:'Andaimes',lead:'Top Andaimes',agents:['Agente de Andaimes'],color:'blue'},
-  {n:'4º',name:'Banheiros',lead:'Liderban',agents:['Agente de Banheiros'],color:'green'},
-  {n:'3º',name:'Munck e guindastes',lead:'Real Guindaste',agents:['Agente de Içamento'],color:'blue'},
-  {n:'2º',name:'Convivência',lead:'Descanso e integração',agents:['Área de convivência'],color:'purple'},
-  {n:'1º',name:'Apoio e reuniões',lead:'Serviços internos',agents:['Sala de reuniões'],color:'purple'},
-  {n:'T',name:'Recepção',lead:'Controle de acesso',agents:['Recepção digital'],color:'purple'}
+ {n:'10º',name:'Diretoria',lead:'Alfred · Diretor-geral',agents:[{name:'Alfred',role:'Diretor-geral',state:'Coordenando setores',kind:'chief'}],tone:'gold'},
+ {n:'9º',name:'Planejamento',lead:'Solicitações, agenda e cobranças',agents:[{name:'Agente de Planejamento',role:'Planejamento',state:'Analisando solicitações'},{name:'Agente de Controle',role:'Controle',state:'Acompanhando pendências'}],tone:'blue'},
+ {n:'8º',name:'Geradores e luminárias',lead:'Tecnogera',agents:[{name:'Agente de Energia',role:'Energia',state:'No departamento'}],tone:'green'},
+ {n:'7º',name:'Containers',lead:'Canadá',agents:[{name:'Agente de Containers',role:'Containers',state:'No departamento'}],tone:'blue'},
+ {n:'6º',name:'Tendas',lead:'Tópicos',agents:[{name:'Agente de Tendas',role:'Tendas',state:'No departamento'}],tone:'green'},
+ {n:'5º',name:'Andaimes',lead:'Top Andaimes',agents:[{name:'Agente de Andaimes',role:'Andaimes',state:'No departamento'}],tone:'blue'},
+ {n:'4º',name:'Banheiros',lead:'Liderban',agents:[{name:'Agente de Banheiros',role:'Sanitários',state:'No departamento'}],tone:'green'},
+ {n:'3º',name:'Munck e guindastes',lead:'Real Guindaste',agents:[{name:'Agente de Içamento',role:'Içamento',state:'No departamento'}],tone:'blue'},
+ {n:'2º',name:'Convivência',lead:'Descanso e integração',agents:[{name:'Espaço de convivência',role:'Área comum',state:'Disponível',kind:'room'}],tone:'purple'},
+ {n:'1º',name:'Apoio e reuniões',lead:'Salas de reunião e serviços internos',agents:[{name:'Sala de reuniões',role:'Reuniões',state:'Disponível',kind:'room'}],tone:'purple'},
+ {n:'T',name:'Recepção',lead:'Controle de acesso',agents:[{name:'Recepção digital',role:'Recepção',state:'Disponível',kind:'room'}],tone:'purple'}
 ];
 
 export default function AgentEnvironment(){
  const [selected,setSelected]=useState(0);
+ const [moving,setMoving]=useState(true);
+ const [scene,setScene]=useState<'building'|'floor'>('building');
  const floor=floors[selected];
+ const totalAgents=useMemo(()=>floors.reduce((n,f)=>n+f.agents.filter(a=>a.kind!=='room').length,0),[]);
  return <section className="agent-environment">
-  <div className="agent-env-heading"><div><span className="eyebrow">SEDE DIGITAL · VISÃO ORGANIZACIONAL</span><h2>Ambiente SKY HUB</h2><p>Estrutura dos setores e distribuição planejada dos agentes.</p></div><span className="state-pill pending">Ambiente em implantação</span></div>
-  <div className="agent-env-notice"><Bot size={18}/> Esta é a estrutura visual inicial. Os agentes ainda não executam tarefas nem se movimentam em tempo real. A ativação depende do backend, das permissões e dos testes.</div>
-  <div className="agent-building">
-   <div className="building-top"><Building2/><div><b>SKY HUB OFFICE</b><small>Edifício corporativo digital</small></div><span>11 SETORES</span></div>
-   <div className="building-body"><div className="floor-list">{floors.map((f,i)=><button key={f.n} onClick={()=>setSelected(i)} className={'building-floor '+(selected===i?'chosen':'')}><span className="floor-number">{f.n}</span><span className="floor-info"><b>{f.name}</b><small>{f.lead}</small></span><span className="floor-agent-count">{f.agents.length} {f.agents.length===1?'área':'áreas'}</span></button>)}</div>
-    <div className="floor-detail"><div className="floor-detail-top"><span className="floor-number large">{floor.n}</span><div><span className="eyebrow">SETOR SELECIONADO</span><h3>{floor.name}</h3><p>{floor.lead}</p></div></div><div className="room-scene"><div className="room-label">ÁREA DE TRABALHO</div><div className="room-furniture"><div className="desk"><Crown/><span>{floor.name==='Diretoria'?'Mesa da diretoria':'Estações de trabalho'}</span></div><div className="meeting-table"><Users/><span>Reunião</span></div><div className="lounge"><Coffee/><span>Convivência</span></div></div><div className="room-agents">{floor.agents.map(a=><div className="agent-token" key={a}><span className="agent-avatar"><Bot/></span><span><b>{a}</b><small>Planejado · aguardando ativação</small></span></div>)}</div></div><div className="floor-detail-foot"><Workflow size={16}/> Nenhuma atividade fictícia será apresentada como trabalho real.</div></div>
-   </div>
-  </div>
+  <div className="agent-env-heading"><div><span className="eyebrow">SEDE DIGITAL · ESCRITÓRIO VIRTUAL</span><h2>SKY HUB OFFICE</h2><p>O prédio da operação, seus departamentos e os agentes digitais.</p></div><div className="office-controls"><span className="office-demo-pill"><i/> CENÁRIO VISUAL</span><button className="office-control" onClick={()=>setMoving(v=>!v)}>{moving?<Pause size={14}/>:<Play size={14}/>} {moving?'Pausar movimento':'Retomar movimento'}</button><button className="office-control" onClick={()=>setScene(v=>v==='building'?'floor':'building')}>{scene==='building'?<Monitor size={14}/>:<Building2 size={14}/>} {scene==='building'?'Ver andar':'Ver prédio'}</button></div></div>
+  <div className="office-live-note"><Bot size={17}/><span><b>Representação visual demonstrativa.</b> Os personagens se movimentam para dar vida ao escritório, mas ainda não representam execução real de tarefas por agentes de IA. A integração operacional será conectada ao backend.</span></div>
+  <div className="office-metrics"><div><Building2/><b>11</b><span>andares / setores</span></div><div><Bot/><b>{totalAgents}</b><span>agentes planejados</span></div><div><Users/><b>08</b><span>SITES operacionais</span></div><div><Workflow/><b>01</b><span>diretoria central</span></div></div>
+  {scene==='building'?<div className="office-stage"><div className="office-skyline"><div className="skyline-copy"><span>SEDE CORPORATIVA</span><b>Um escritório. Todos os setores.</b><small>Selecione qualquer andar para entrar no departamento.</small></div><div className="skyline-cloud cloud-one"/><div className="skyline-cloud cloud-two"/><div className="skyline-sun"/></div><div className="building-scene"><div className="building-side"><span>SKY HUB</span><Building2/><small>INTELLIGENCE<br/>PLATFORM</small></div><div className="building-structure"><div className="building-roof"><Crown/><b>SKY HUB TOWER</b><span>PROPRIETÁRIO · CRISTIANO ALVES</span></div>{floors.map((f,i)=><button key={f.n} className={'tower-floor '+(selected===i?'tower-selected':'')} onClick={()=>{setSelected(i);setScene('floor')}}><span className="tower-number">{f.n}</span><span className="tower-room"><span className="room-window"><i/><i/><i/><i/></span><span className="tower-room-copy"><b>{f.name}</b><small>{f.lead}</small></span><span className="tower-people">{f.agents.map((a,j)=><i key={a.name} className={'mini-person person-'+j+(moving?' walking':'')} title={a.name}>{a.kind==='chief'?'A':'●'}</i>)}</span></span><span className="tower-enter">ENTRAR ↗</span></button>)}<div className="tower-ground"><DoorOpen/><b>RECEPÇÃO PRINCIPAL</b><span>ACESSO AO SKY HUB</span></div></div><div className="building-shadow"/></div><div className="stage-footer"><span><i className="legend-dot lime"/> Andar selecionável</span><span><i className="legend-dot blue"/> Agentes representados</span><span>11 PAVIMENTOS · 1 SEDE DIGITAL</span></div></div>:<div className="floor-interior"><div className="floor-interior-head"><button className="back-building" onClick={()=>setScene('building')}>← Voltar ao prédio</button><span className="eyebrow">VISÃO INTERNA DO DEPARTAMENTO</span><span className="floor-number large">{floor.n}</span><div><h3>{floor.name}</h3><p>{floor.lead}</p></div></div><div className="interior-room"><div className="interior-window"><span>SKY HUB OFFICE · {floor.n} ANDAR</span><div className="window-city"><i/><i/><i/><i/><i/></div></div><div className="interior-layout"><div className="office-zone manager-zone"><Crown/><b>{floor.name==='Diretoria'?'Sala de Alfred':'Coordenação do setor'}</b><small>Estação de liderança</small><div className="work-desk"><Monitor/><Armchair/></div></div><div className="office-zone meeting-zone"><Users/><b>Sala de reunião</b><small>Alinhamento e planejamento</small><div className="round-table"/></div><div className="office-zone lounge-zone"><Coffee/><b>Área de convivência</b><small>Pausa e integração</small><div className="sofa"><Armchair/><Armchair/></div></div></div><div className="interior-agents">{floor.agents.map((a,i)=><div className={'interior-agent '+(moving?'agent-walk':'')} key={a.name}><span className="agent-figure">{a.kind==='chief'?<Crown/>:<Bot/>}</span><b>{a.name}</b><small>{a.role}</small><em>{a.state}</em></div>)}</div></div><div className="interior-foot"><span>STATUS DO CENÁRIO: {moving?'ANIMAÇÃO ATIVA':'PAUSADO'}</span><span>Personagens ilustrativos · integração real pendente</span></div></div>}
+  <div className="office-floor-selector"><div><b>ACESSO RÁPIDO AOS ANDARES</b><small>Escolha um setor para abrir sua sala.</small></div><div className="floor-chips">{floors.map((f,i)=><button key={f.n} className={selected===i?'selected':''} onClick={()=>{setSelected(i);setScene('floor')}}><span>{f.n}</span>{f.name}</button>)}</div></div>
  </section>
 }
