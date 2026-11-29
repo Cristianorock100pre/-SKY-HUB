@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from .config import settings
 from .database import Base, engine, get_db
 from .models import AuditEvent, OperationalRequest
+from .agents import list_agents
+from .services.request_workflow import change_request_status
 from .schemas import AuditRead, RequestCreate, RequestRead, RequestUpdate, STATUSES
 
 Base.metadata.create_all(bind=engine)
@@ -29,6 +31,10 @@ def audit(db: Session, entity_id: int, action: str, details: dict):
 def health():
     return {"status": "ok", "service": "sky-hub-api", "environment": settings.environment}
 
+@app.get("/api/agents", dependencies=[Depends(require_owner)])
+def get_agents():
+    return list_agents()
+
 @app.get("/api/requests", response_model=list[RequestRead], dependencies=[Depends(require_owner)])
 def list_requests(db: Session = Depends(get_db), limit: int = Query(default=100, ge=1, le=500)):
     return list(db.scalars(select(OperationalRequest).order_by(OperationalRequest.created_at.desc()).limit(limit)))
@@ -45,14 +51,10 @@ def create_request(payload: RequestCreate, db: Session = Depends(get_db)):
 
 @app.patch("/api/requests/{request_id}", response_model=RequestRead, dependencies=[Depends(require_owner)])
 def update_request(request_id: int, payload: RequestUpdate, db: Session = Depends(get_db)):
-    if payload.status not in STATUSES:
-        raise HTTPException(status_code=422, detail="Status inválido.")
     item = db.get(OperationalRequest, request_id)
     if item is None:
         raise HTTPException(status_code=404, detail="Solicitação não encontrada.")
-    previous = item.status
-    item.status = payload.status
-    audit(db, item.id, "status_changed", {"from": previous, "to": payload.status, "reason": payload.reason})
+    change_request_status(db, item, payload.status, payload.reason)
     db.commit()
     db.refresh(item)
     return item
