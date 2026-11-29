@@ -35,10 +35,14 @@ Projeto inicializado. Integrações persistentes, autenticação de produção e
 ## API (base inicial)
 A API fica em `backend/` e oferece:
 - `GET /health`: verificação pública de disponibilidade.
-- `GET /api/agents`: consulta do registro de agentes planejados (autenticada).\n- `GET /api/requests`: consulta de solicitações (autenticada).
+- `GET /api/agents`: consulta do registro de agentes planejados (autenticada).
+- `GET /api/requests`: consulta de solicitações (autenticada).
 - `POST /api/requests`: cadastro de solicitação (autenticado).
 - `PATCH /api/requests/{id}`: atualização de status com justificativa opcional (autenticada).
-- `GET /api/audit`: consulta do histórico de auditoria (autenticada).\n- `GET /api/catalog`: consulta cadastros ativos; aceita filtro `kind` e `include_inactive` (autenticada).\n- `POST /api/catalog`: cria departamento, fornecedor, recurso, atividade ou responsável (autenticada).\n- `PATCH /api/catalog/{id}/active?active=true|false`: ativa ou desativa um cadastro, mantendo auditoria (autenticada).
+- `GET /api/audit`: consulta do histórico de auditoria (autenticada).
+- `GET /api/catalog`: consulta cadastros ativos; aceita filtro `kind` e `include_inactive` (autenticada).
+- `POST /api/catalog`: cria departamento, fornecedor, recurso, atividade ou responsável (autenticada).
+- `PATCH /api/catalog/{id}/active?active=true|false`: ativa ou desativa um cadastro, mantendo auditoria (autenticada).
 
 ### Executar localmente
 Requer Python 3.12+.
